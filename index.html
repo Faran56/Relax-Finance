@@ -116,7 +116,8 @@ input,select{ font-size:16px; } /* prevents iOS Safari auto-zoom */
 .tabs button{background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;padding:10px 18px;font-size:15px;font-weight:650;margin-bottom:-2px;min-height:0}
 .tabs button.active{color:var(--navy);border-bottom-color:var(--navy);background:#fff}
 @media print{.tabs,#prevBanner{display:none!important}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="dashboard-theme-v2.css"></head><body>
 <header><h1>Relax Finance Hub</h1><p id="dataAsOf">Project cost and profitability · Ledger lines 26 Jul 2025 to 14 Dec 2026 · Amounts in AED</p></header>
 <main>
 <div class="note" id="openHelp" style="display:none;border-color:#c9d7f5;background:#eef4ff;color:#243d75">Charts could not be drawn in this viewer. Download the file and open it in Safari, Chrome or Edge.</div>
@@ -1072,5 +1073,79 @@ function resetData(){if(confirm("Discard all browser edits (projects and petty c
 if(typeof Chart==="undefined"){const n=document.getElementById("openHelp");if(n)n.style.display="block";}
 renderAll();
 showTab(tabFromHash(),true);
+</script>
+
+<script>
+(() => {
+  const themes = {
+    rose: ["#f4e8ed","#922d53","#bd5478","#431329"],
+    ocean: ["#e7f0f5","#28617d","#4b91a7","#12374b"],
+    emerald: ["#e8f1eb","#28735b","#56a184","#153d32"],
+    violet: ["#eeeaf6","#66519a","#927bc4","#30234e"],
+    graphite: ["#e9eaed","#4c5665","#778394","#202936"]
+  };
+
+  function applyTheme(name) {
+    const t = themes[name] || themes.rose;
+    const root = document.documentElement.style;
+
+    ["--rf-bg","--rf-accent","--rf-accent2","--rf-sidebar"]
+      .forEach((v,i) => root.setProperty(v,t[i]));
+
+    try { localStorage.setItem("relaxFinanceTheme",name); } catch(e) {}
+  }
+
+  function init() {
+    const rail = document.querySelector(".toolbar");
+    if (!rail || document.getElementById("rfThemeButton")) return;
+
+    const button = document.createElement("button");
+    button.id = "rfThemeButton";
+    button.textContent = "🎨 Theme";
+    rail.appendChild(button);
+
+    const panel = document.createElement("div");
+    panel.id = "rfThemePanel";
+    panel.innerHTML = `
+      <strong>Choose dashboard theme</strong>
+      <div class="rf-swatches">
+        <button data-theme="rose">Rose</button>
+        <button data-theme="ocean">Ocean</button>
+        <button data-theme="emerald">Emerald</button>
+        <button data-theme="violet">Violet</button>
+        <button data-theme="graphite">Graphite</button>
+      </div>
+      <button class="rf-close">Close</button>
+    `;
+
+    document.body.appendChild(panel);
+
+    button.onclick = () => panel.classList.toggle("open");
+
+    panel.querySelectorAll("[data-theme]").forEach(b => {
+      b.onclick = () => applyTheme(b.dataset.theme);
+    });
+
+    panel.querySelector(".rf-close").onclick = () =>
+      panel.classList.remove("open");
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") panel.classList.remove("open");
+    });
+
+    let saved = "rose";
+    try {
+      saved = localStorage.getItem("relaxFinanceTheme") || "rose";
+    } catch(e) {}
+
+    applyTheme(saved);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded",init);
+  } else {
+    init();
+  }
+})();
 </script>
 </body></html>
